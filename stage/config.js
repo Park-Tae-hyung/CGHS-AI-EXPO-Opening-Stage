@@ -14,6 +14,10 @@ window.STAGE_CONFIG = {
   // 화면 왼쪽 위 방송 자막 (비우면 "" 표시하지 않음)
   broadcast: "천안여고 AI 음악방송 · WHITE WINTER · 12.31",
 
+  // 왼쪽 손글씨 설명서. 장면마다 할 손짓과 키를 화면 왼쪽 띠에 보여 줍니다.
+  // show: false 로 두면 처음부터 숨깁니다(공연 중에는 L 키로 켜고 끕니다). width = 화면 너비에서 차지하는 비율.
+  sideGuide: { show: true, width: 0.24 },
+
   // 장면 1 불이 켜지기 전에 뜨는 한 줄
   teaserLine: "12월 31일, 불이 켜지는 순간",
 

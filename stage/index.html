@@ -26,12 +26,39 @@
   #help td{padding:5px 14px;border-bottom:1px solid #2c3358;vertical-align:top}
   #help td:first-child{color:#ffcc33;font-weight:700;white-space:nowrap}
   #help h2{margin:0 0 12px}
+  /* 왼쪽 손글씨 설명서 (L 키로 켜고 끄기) */
+  @font-face{font-family:"GuideHand";src:url("fonts/guide-hand.woff2") format("woff2");font-display:block}
+  @font-face{font-family:"GuideNum";src:url("fonts/guide-num.woff2") format("woff2");unicode-range:U+0030-0039;font-display:block}
+  :root{--gw:0px;--gf:18px}
+  #cv,#three{left:var(--gw);width:calc(100% - var(--gw))}
+  #guide{position:fixed;left:0;top:0;bottom:0;width:var(--gw);overflow:hidden;z-index:2;display:none;color:#fff6e0;font-family:"GuideNum","GuideHand","Malgun Gothic",sans-serif;pointer-events:none}
+  #guide.on{display:block}
+  #guide.hide{visibility:hidden}
+  #gbg{position:absolute;inset:0;width:100%;height:100%}
+  #guide::after{content:"";position:absolute;top:0;right:0;bottom:0;width:3px;background:linear-gradient(transparent,rgba(255,246,224,.35) 20%,rgba(255,246,224,.35) 80%,transparent)}
+  #gin{position:absolute;inset:0;overflow:hidden;word-break:keep-all;overflow-wrap:break-word;padding:calc(var(--gf)*1.1) calc(var(--gf)*1.05) calc(var(--gf)*.8);display:flex;flex-direction:column;font-size:var(--gf);line-height:1.28;text-shadow:0 2px 5px rgba(0,0,0,.7),0 0 14px rgba(0,0,0,.45)}
+  #gin .gno{font-size:.95em;color:#ffd76a;letter-spacing:.03em}
+  #gin .gno kbd{font-size:.9em;border-color:rgba(255,215,106,.8);color:#ffd76a}
+  #gin h3{margin:.05em 0 .1em;font-weight:400;font-size:1.9em;line-height:1.05;align-self:flex-start;background:linear-gradient(transparent 62%,rgba(255,111,165,.55) 62%,rgba(255,111,165,.55) 90%,transparent 90%)}
+  #gin .gsub{color:#cfe9ff;margin:.15em 0 .55em}
+  #gin ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.42em}
+  #gin li{display:flex;gap:.4em;align-items:flex-start}
+  #gin li .gi{flex:0 0 1.45em;text-align:center;transform:rotate(-4deg)}
+  #gin li b{font-weight:400;color:#ffd76a}
+  #gin li.now{background:rgba(255,215,106,.16);border-radius:.5em;padding:.15em .3em;margin:0 -.3em}
+  #gin li.done{opacity:.5}
+  #gin .gmus{margin-top:.55em;color:#ffb3d1}
+  #gin .gkeys{margin-top:auto;padding-top:.6em;display:flex;flex-wrap:wrap;gap:.3em .55em;font-size:.86em;align-items:center}
+  #gin .gkeys .gk{display:inline-flex;align-items:center;gap:.25em}
+  #gin kbd{font-family:inherit;display:inline-block;min-width:1.3em;padding:0 .35em;border:2px solid rgba(255,246,224,.85);border-radius:.45em .55em .4em .6em;color:#fff6e0;text-align:center;line-height:1.3;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  #gin .gfoot{margin-top:.55em;font-size:.72em;color:rgba(255,246,224,.7)}
 </style>
 </head>
 <body>
 <video id="video" playsinline muted></video>
 <canvas id="three"></canvas>
 <canvas id="cv"></canvas>
+<div id="guide" aria-live="polite"><canvas id="gbg"></canvas><div id="gin"></div></div>
 
 <div id="start">
   <h1>CGHS AI EXPO 오프닝 무대</h1>
@@ -64,6 +91,7 @@
     <tr><td>Space / Enter</td><td>지금 장면의 핵심 동작을 손 대신 실행 (인식이 안 될 때 백업)</td></tr>
     <tr><td>N</td><td>다음 사진, 다음 퀴즈, 다음 학년(함성), 다음 변신</td></tr>
     <tr><td>R</td><td>지금 장면 처음부터 다시</td></tr>
+    <tr><td>L</td><td>왼쪽 손글씨 설명서 켜고 끄기 (끄면 무대가 화면 전체로 넓어집니다)</td></tr>
     <tr><td>F</td><td>전체 화면</td></tr>
     <tr><td>B</td><td>화면 암전</td></tr>
     <tr><td>D</td><td>손 인식 상태 표시</td></tr>
@@ -86,7 +114,7 @@ const CFG = window.STAGE_CONFIG || {};
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
 const video = document.getElementById('video');
 let W = 0, H = 0, T = 0, DT = 0.016;
-function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; offA.width = offB.width = W; offA.height = offB.height = H; textTargets = null; }
+function resize(){ guideLayout(); W = cv.width = innerWidth-GW; H = cv.height = innerHeight; offA.width = offB.width = W; offA.height = offB.height = H; textTargets = null; }
 const offA = document.createElement('canvas'), offB = document.createElement('canvas');
 const ga = offA.getContext('2d'), gb = offB.getContext('2d');
 const FONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -626,8 +654,9 @@ const SCENES = {
     } else {
       fallLeaves(); g.setTransform(1,0,0,1,0,0);
       const a = clamp((st.light-0.3)/0.5,0,1); g.globalAlpha = a;
-      text(CFG.titleKo||'', W*0.28, H*0.2, H*0.07, '#fff', 'center', 900, '#7fc8ff');
-      text('OPENING STAGE', W*0.28, H*0.29, H*0.03, '#ffcc33', 'center', 700); g.globalAlpha = 1;
+      g.font = `900 ${H*0.07}px ${FONT}`; const t1w = g.measureText(CFG.titleKo||'').width, t1x = Math.min(W/2, Math.max(W*0.28, t1w/2+W*0.035)), t1s = Math.min(H*0.07, H*0.07*(W*0.93)/(t1w||1));
+      text(CFG.titleKo||'', t1x, H*0.2, t1s, '#fff', 'center', 900, '#7fc8ff');
+      text('OPENING STAGE', t1x, H*0.29, H*0.03, '#ffcc33', 'center', 700); g.globalAlpha = 1;
     }
   } },
 
@@ -1135,8 +1164,9 @@ const SCENES = {
       g.fillStyle = cols[i]; g.beginPath(); g.arc(0,0,R*0.36,0,6.28); g.fill(); g.fillStyle = '#0b0d1c'; g.fillRect(-R*0.3,-R*0.03,R*0.6,R*0.06); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(R*0.45,0); g.lineTo(R*0.94,0); g.stroke(); g.restore();
       g.lineWidth = R*0.07; g.strokeStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.arc(x,cy,R*1.14,0.8*Math.PI,2.2*Math.PI); g.stroke(); g.strokeStyle = cols[i]; g.beginPath(); g.arc(x,cy,R*1.14,0.8*Math.PI,(0.8+1.4*st.fil[i])*Math.PI); g.stroke();
       const tx = i ? x-R*1.5 : x+R*1.5, al = i ? 'right' : 'left';
-      text((i ? 'DECK B' : 'DECK A')+(d.playing ? ' · 재생 중' : ''), tx, cy-R*0.05, H*0.021, d.playing ? '#7dffc8' : cols[i], al, 900); text(d.name, tx, cy+R*0.32, H*0.026, '#fff', al, 900, '#000');
-      const dur = DJ.dur(i), now = DJ.time(i), bw2 = W*0.22, bx = i ? tx-bw2 : tx, by = cy+R*0.68;
+      text((i ? 'DECK B' : 'DECK A')+(d.playing ? ' · 재생 중' : ''), tx, cy-R*0.05, H*0.021, d.playing ? '#7dffc8' : cols[i], al, 900); const gapW = Math.max(40, ((W*0.83-R*1.5)-(W*0.17+R*1.5))/2 - H*0.02); g.font = `900 ${H*0.026}px ${FONT}`; const nw = g.measureText(d.name||'').width;
+      text(d.name, tx, cy+R*0.32, nw>gapW ? H*0.026*gapW/nw : H*0.026, '#fff', al, 900, '#000');
+      const dur = DJ.dur(i), now = DJ.time(i), bw2 = Math.min(W*0.22, gapW), bx = i ? tx-bw2 : tx, by = cy+R*0.68;
       if(dur>0){ g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(bx,by,bw2,H*0.011); g.fillStyle = cols[i]; g.fillRect(bx,by,bw2*clamp(now/dur,0,1),H*0.011);
         let sec = ''; for(const c of ((d.tr&&d.tr.cues)||[])){ if(typeof c[0]!=='number') continue; const cx3 = bx+bw2*c[0]/dur; g.fillStyle = '#fff'; g.fillRect(cx3-1, by-4, 2, H*0.011+8); if(now>=c[0]) sec = c[1]; }
         g.fillStyle = '#ffd76a'; const qx = bx+bw2*d.cue/dur; g.beginPath(); g.moveTo(qx,by-6); g.lineTo(qx-6,by-15); g.lineTo(qx+6,by-15); g.closePath(); g.fill();
@@ -1163,6 +1193,111 @@ function makeTextTargets(lines, want){
   return pts.length ? pts : [{x:W/2,y:H/2}];
 }
 function fallLeaves(){ for(const l of leaves){ l.vy = lerp(l.vy, 70*l.s+30, 0.05); l.vx = lerp(l.vx, Math.sin(T+l.ph)*40, 0.05); for(const h of hands){ const dx = l.x-h.palm.x, dy = l.y-h.palm.y, d2 = dx*dx+dy*dy, R = h.size*3; if(d2<R*R){ l.vx += dx*4*DT+h.vx*0.05; l.vy += dy*4*DT+h.vy*0.05; } } l.x += l.vx*DT; l.y += l.vy*DT; l.a += l.va*DT; if(l.y>H+30){ l.y = -30; l.x = rnd(W); } drawLeaf(l, H/900); } }
+
+/* ---------- 왼쪽 손글씨 설명서 (L 키로 켜고 끄기) ---------- */
+/*GUIDE-START*/
+const GUIDE = {
+  1:{ sub:'어두운 학교에 불을 켜요', steps:[
+      ['✋','손을 움직이면 그 자리가 환하게 비춰져요'],
+      ['🖐','손바닥을 <b>활짝 펴고 잠깐</b> 기다리거나, 박수를 <b>짝!</b>'],
+      ['❄','불이 켜지고 첫눈이 내려요'] ],
+    music:'첫눈', keys:[['Space','불 켜기'],['→','다음 장면']] },
+  2:{ sub:'손 모양으로 인사해요', steps:[
+      ['🖐','손바닥 → <b>"안녕하세요"</b>'],
+      ['☝','검지 하나 → 응원봉 빛'],
+      ['🙌','두 손바닥 → 행사 로고'],
+      ['✊','두 주먹 → 빛의 줄'] ],
+    keys:[['Space','손 대신 보여 주기']] },
+  3:{ sub:'함성으로 게이지를 채워요', steps:[
+      ['📣','<b>G</b>를 누를 때마다 응원 한 단계씩'],
+      ['1','왼쪽은 <b>"천안!"</b>'],
+      ['2','오른쪽은 <b>"여고!"</b>'],
+      ['3','다 같이 <b>"지금, 데뷔!"</b>'],
+      ['🔊','크게 외칠수록 게이지가 차요'] ],
+    keys:[['G','응원 단계'],['N','다음 팀'],['Space','게이지 채우기']] },
+  4:{ sub:'손으로 눈을 날려요', steps:[
+      ['👋','손을 휘두르면 눈송이가 날아가요'],
+      ['✊','주먹을 쥐면 눈이 모이고'],
+      ['🖐','다시 펴면 <b>펑!</b> 터져요'] ],
+    keys:[['Space','눈 흩날리기']] },
+  5:{ sub:'손짓으로 사진·3D·필터를 다뤄요', steps:[
+      ['🖼','<b>사진 액자</b> : 왼손 ㄴ, 오른손 ㄱ 모양 → 두 손 사이에 사진이 걸려요. 벌리면 커져요'],
+      ['🤏','<b>다음 사진</b> : 두 손을 오므렸다가 다시 펴기'],
+      ['🖐','<b>손바닥 위 3D</b> : 한 손은 내리고, 다른 손바닥을 활짝'],
+      ['🎡','<b>필터</b> : 두 손바닥을 펴고 운전대처럼 기울이기 → 수평으로 1초 멈추면 선택'] ],
+    keys:[['Space','사진'],['N','다음'],['O','3D'],[', .','필터'],['K','선택']] },
+  6:{ sub:'허공에 그림을 그려요', steps:[
+      ['👌','엄지와 검지를 붙이고 움직이면 그려져요. 떼면 한 획 끝'],
+      ['🖐','한 손바닥을 활짝 펴고 잠깐 → 그림이 <b>날갯짓!</b>'],
+      ['✊','주먹을 1초 쥐면 다 지워져요'] ],
+    keys:[['K','나비 예시'],['J','하트'],['M','움직이기'],['X','한 획 취소'],['Space','지우기']] },
+  7:{ sub:'몸짓으로 의상을 입어요', steps:[
+      ['🧍','머리부터 신발까지 보이게, 테이프 자리에 서요'],
+      ['👉','한 팔을 어깨 높이로 옆으로 쭉 → <b>재킷</b>'],
+      ['🦵','한 무릎을 허리 쪽으로 → <b>팬츠</b>'],
+      ['⭐','두 벌 다 입으면 <b>"지금, 데뷔!"</b>'] ],
+    music:'지금, 데뷔!', keys:[['Space','손 대신 입히기'],['N','다음 변신'],['R','처음부터']] },
+  8:{ sub:'오늘의 센터를 공개해요', steps:[
+      ['🙌','두 손을 양옆으로 벌릴수록 모자이크가 풀려요'],
+      ['🎉','다 풀리면 선생님 공개!'] ],
+    keys:[['Space','공개'],['N','다음 선생님']] },
+  9:{ sub:'왼쪽 팀 vs 오른쪽 팀', steps:[
+      ['💃','30초 동안 더 많이 움직인 팀이 이겨요'],
+      ['⬅','화면 왼쪽 팀, 오른쪽 팀으로 나눠 서요'] ],
+    music:'눈싸움 배틀', keys:[['Space','시작 / 다시']] },
+  11:{ sub:'학생 DJ 세트 · Space로 한 단계씩', dj:[
+      ['우리 학교의 소리','패드에 검지를 잠깐 올리면 그 소리가 박자에 맞춰 반복돼요. Space마다 한 팀씩, 네 팀이 다 들어오면 한 번 더 Space'],
+      ['객석에 박자 넘기기','"두 손을 위로" → 짝! 4, 3, 2, 1 → 교가가 저절로 시작돼요'],
+      ['K-pop 교가','화면 문구를 따라 <b>"아 천안여고!"</b> 다 같이. 끝나면 저절로 다음 단계'],
+      ['클럽 DJ 세트','Space = 다음 곡. 마지막 곡에서 <b>주먹</b>을 쥐면 음악이 멈춰요'] ],
+    steps:[['✊','턴테이블 위에서 주먹 = 재생 / 멈춤'],['🖐','손바닥 높이 = 필터']],
+    keys:[['Space','다음 단계'],['Z','한 단계 뒤로'],['C','교가 바꾸기'],['Esc','소리 멈춤']] },
+  10:{ sub:'다 같이 카운트다운!', steps:[
+      ['📣','<b>G</b>로 응원 세 단계'],
+      ['🖐','손바닥을 2초 들고 있으면 10 → 1 카운트다운'],
+      ['❄','끝나면 눈송이가 글자가 되고 교가 후렴이 흘러요'] ],
+    music:'천안여고 교가 (K-pop)', keys:[['G','응원'],['Space','카운트다운'],['Esc','소리 멈춤']] }
+};
+/*GUIDE-END*/
+var GW = 0, guideOn = !(CFG.sideGuide && CFG.sideGuide.show===false), guideSig = '', guideN = 0;
+const guideEl = document.getElementById('guide'), gin = document.getElementById('gin'), gbg = document.getElementById('gbg'), gbx = gbg.getContext('2d');
+const gLum = document.createElement('canvas'); gLum.width = gLum.height = 6; const glx = gLum.getContext('2d', {willReadFrequently:true}); let gDark = 0.55;
+try{ document.fonts.load('20px GuideHand').then(()=>{ guideSig = ''; }); }catch(e){}
+function guideLayout(){
+  const frac = (CFG.sideGuide && CFG.sideGuide.width) || 0.24;
+  GW = guideOn && innerWidth >= 760 ? Math.round(clamp(innerWidth*frac, 250, 470)) : 0;
+  document.documentElement.style.setProperty('--gw', GW+'px');
+  document.documentElement.style.setProperty('--gf', clamp(Math.min(GW*0.074, innerHeight*0.034), 15, 38).toFixed(1)+'px');
+  guideEl.classList.toggle('on', GW>0); guideSig = '';
+  gbg.width = Math.max(1, Math.round(GW/3)); gbg.height = Math.max(1, Math.round(innerHeight/3));
+}
+// 글이 길어 화면 아래로 넘치면 글자를 조금씩 줄여 한 화면에 다 들어가게 한다
+function guideFit(){ gin.style.fontSize = ''; let f = parseFloat(getComputedStyle(gin).fontSize); for(let k=0; k<12 && gin.scrollHeight > gin.clientHeight+1; k++){ f *= 0.94; gin.style.fontSize = f.toFixed(1)+'px'; } }
+function guideHTML(){
+  const G = GUIDE[S]; if(!G) return '';
+  const label = S===10 ? '0' : S===11 ? '-' : String(S), i = ORDER.indexOf(S);
+  let h = `<div class="gno">${i+1} / ${ORDER.length} 장면 · <kbd>${label}</kbd> 키</div><h3>${SCENES[S].name}</h3><div class="gsub">${G.sub}</div><ol>`;
+  if(G.dj){ const p = st.prog||0; G.dj.forEach((d,k)=>{ h += `<li class="${k===p?'now':k<p?'done':''}"><span class="gi">${'①②③④'[k]}</span><span>${k===p ? '<b>'+d[0]+'</b><br>'+d[1] : d[0]}</span></li>`; }); }
+  for(const [ic, tx] of G.steps) h += `<li><span class="gi">${ic}</span><span>${tx}</span></li>`;
+  h += '</ol>';
+  if(G.music) h += `<div class="gmus">♪ ${G.music}</div>`;
+  h += '<div class="gkeys">'+G.keys.map(([k,t])=>`<span class="gk"><kbd>${k}</kbd>${t}</span>`).join('')+'</div>';
+  h += '<div class="gfoot">L 설명서 숨기기 · H 전체 조작법 · ← → 장면 이동</div>';
+  return h;
+}
+function guideTick(){
+  if(!GW) return;
+  guideEl.classList.toggle('hide', blackout);
+  const sig = S+'|'+(S===11 ? st.prog : '');
+  if(sig!==guideSig){ guideSig = sig; gin.innerHTML = guideHTML(); guideFit(); }
+  if(++guideN % 5) return;
+  // 무대 왼쪽 가장자리를 흐리게 늘여 배경으로 쓰고, 밝기에 맞춰 어둡게 눌러 글씨가 늘 잘 보이게 한다
+  const w = gbg.width, h = gbg.height, sw = Math.min(W, W*0.28);
+  gbx.filter = 'blur(7px) saturate(1.15)'; gbx.drawImage(cv, 0, 0, sw, H, -12, -12, w+24, h+24); gbx.filter = 'none';
+  if(guideN % 30 === 0){ glx.drawImage(gbg, 0, 0, 6, 6); const d = glx.getImageData(0,0,6,6).data; let L = 0; for(let k=0;k<d.length;k+=4) L += (0.2126*d[k]+0.7152*d[k+1]+0.0722*d[k+2])/255; L /= 36; gDark = clamp(0.35 + L*0.9, 0.45, 0.86); }
+  const gr = gbx.createLinearGradient(0,0,w,0); gr.addColorStop(0, `rgba(5,9,28,${gDark})`); gr.addColorStop(1, `rgba(5,9,28,${gDark*0.82})`);
+  gbx.fillStyle = gr; gbx.fillRect(0,0,w,h);
+}
 
 function go(n){ if(!SCENES[n]) return; if(SCENES[S].leave) SCENES[S].leave(); fairyOn = false; S = n; sceneT0 = T; sparks = []; g.setTransform(1,0,0,1,0,0); SCENES[S].init(); try{ speechSynthesis.cancel(); }catch(e){} }
 
@@ -1192,14 +1327,15 @@ function frame(now){
   if(toast && T-toast.t<3){ g.globalAlpha = clamp((3-(T-toast.t))*2,0,1); g.font = `700 ${H*0.026}px ${FONT}`; const tw = g.measureText(toast.msg).width+H*0.06; g.fillStyle = 'rgba(6,10,34,.88)'; g.beginPath(); g.roundRect(W/2-tw/2, H*0.045, tw, H*0.055, H*0.027); g.fill(); text(toast.msg, W/2, H*0.073, H*0.026, '#ffd76a', 'center', 700); g.globalAlpha = 1; }
   handCursor(); sceneTitle(); if(debug) drawDebug();
   if(blackout){ g.fillStyle = '#000'; g.fillRect(0,0,W,H); }
+  guideTick();
   if(EX.cv3) EX.cv3.classList.toggle('on', EX.overlay && S===5 && T-EX.shownT<0.08 && !blackout);
   requestAnimationFrame(frame);
 }
 
 /* ---------- 입력 ---------- */
 addEventListener('resize', resize);
-addEventListener('mousemove', e=>{ mouse.x = e.clientX; mouse.y = e.clientY; });
-addEventListener('mousedown', e=>{ if(e.target===cv){ mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; } });
+addEventListener('mousemove', e=>{ mouse.x = e.clientX-GW; mouse.y = e.clientY; });
+addEventListener('mousedown', e=>{ if(e.target===cv){ mouse.down = true; mouse.x = e.clientX-GW; mouse.y = e.clientY; } });
 addEventListener('mouseup', ()=>{ mouse.down = false; });
 addEventListener('keyup', e=>{ mouse.shift = e.shiftKey; mouse.ctrl = e.ctrlKey; });
 addEventListener('keydown', e=>{
@@ -1221,6 +1357,7 @@ addEventListener('keydown', e=>{
   else if(k==='r'){ go(S); }
   else if(k==='f'){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }
   else if(k==='b'){ blackout = !blackout; }
+  else if(k==='l'){ guideOn = !guideOn; resize(); guideSig = ''; flash(guideOn ? '왼쪽 설명서를 켰습니다 (L 키로 끄기)' : '설명서를 껐습니다. 무대가 화면 전체로 넓어집니다'); }
   else if(k==='d'){ debug = !debug; }
   else if(k==='h'){ document.getElementById('help').classList.toggle('on'); }
   else if(k==='m'){ sim = !sim; document.body.classList.toggle('sim', sim); if(!sim) hands = []; }
