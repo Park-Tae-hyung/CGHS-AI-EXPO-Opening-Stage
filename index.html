@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>천안여고 AI 박람회 오프닝 무대</title>
+<meta name="description" content="2026년 12월 31일 천안여자고등학교 AI 박람회 오프닝 무대. 카메라와 손짓으로 진행하는 20분 무대 웹앱.">
+<meta property="og:title" content="천안여고 AI 박람회 오프닝 무대">
+<meta property="og:description" content="2026.12.31 · 카메라와 손짓으로 여는 20분, 화이트 윈터">
+<meta property="og:image" content="assets/hero.jpg">
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root{
+    --ink:#101a33; --ink2:#46516e; --line:#dbe4f0; --paper:#f5f8fc; --card:#fff;
+    --navy:#081430; --ice:#7fd3ea; --gold:#ffcc33; --pink:#ff6fae;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;line-height:1.65;word-break:keep-all}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* 첫 화면 */
+  .hero{position:relative;overflow:hidden;color:#fff;background:var(--navy)}
+  .hero::before{content:"";position:absolute;inset:0;background:url(assets/hero.jpg) center bottom/cover no-repeat;opacity:.6}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,48,.35) 0%,rgba(8,20,48,.2) 40%,rgba(8,20,48,.92) 100%)}
+  .hero .wrap{position:relative;z-index:1;padding-top:22px;padding-bottom:64px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:#d6e2f5}
+  .live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(8,20,48,.6);font-weight:700;letter-spacing:.02em}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 0 rgba(255,111,174,.7);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,111,174,0)}100%{box-shadow:0 0 0 0 rgba(255,111,174,0)}}
+  .top a{text-decoration:none;opacity:.85}
+  .top a:hover{opacity:1;text-decoration:underline}
+  .hero-body{margin-top:clamp(90px,20vw,210px);max-width:720px}
+  .date{font-weight:800;letter-spacing:.18em;color:var(--gold);font-size:15px}
+  .hero h1{margin:8px 0 12px;font-size:clamp(32px,6vw,62px);line-height:1.18;letter-spacing:-.01em}
+  .hero p.lead{margin:0 0 26px;font-size:clamp(16px,2vw,20px);color:#dbe6f7}
+  .btns{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:999px;font-weight:800;text-decoration:none;font-size:17px;border:1px solid transparent;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.main{background:var(--gold);color:#1b1430}
+  .btn.sub{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.45);color:#fff}
+  .hint{margin-top:14px;font-size:14px;color:#b9c6e0}
+
+  section{padding:56px 0 8px}
+  h2{font-size:clamp(24px,3.2vw,32px);margin:0 0 6px;letter-spacing:-.01em}
+  .sec-sub{margin:0 0 24px;color:var(--ink2)}
+
+  /* 무대 순서 */
+  .flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .scene{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .scene img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0b1631}
+  .scene .ph{aspect-ratio:16/9;background:linear-gradient(135deg,#0b1631,#24426e);display:flex;align-items:center;justify-content:center;color:#a9c3e6;font-weight:800;font-size:15px}
+  .scene .tx{padding:12px 14px 14px}
+  .scene h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .key{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;background:var(--navy);color:#fff;font-size:14px;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .scene p{margin:0;color:var(--ink2);font-size:14.5px}
+
+  /* 점검과 안내 */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+  .panel h3{margin:0 0 10px;font-size:18px}
+  .panel ol,.panel ul{margin:0;padding-left:20px}
+  .panel li{margin:6px 0}
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:15px}
+  .note{margin-top:16px;padding:14px 18px;border-radius:12px;background:#fff7dc;border:1px solid #f3dd94;color:#5a4710;font-size:15px}
+  .note.blue{background:#eaf6fb;border-color:#bfe3ef;color:#163f55}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:#eef2f8;padding:1px 6px;border-radius:5px}
+
+  footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+  @media (max-width:560px){
+    .btn{width:100%;justify-content:center}
+    .top .links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <span class="live"><i></i>LIVE · WHITE WINTER</span>
+      <span class="links"><a href="#flow">무대 순서</a> · <a href="#check">무대 전 점검</a> · <a href="#edit">사진·음악 바꾸기</a> · <a href="manual.html">사용설명서</a></span>
+    </div>
+    <div class="hero-body">
+      <div class="date">2026. 12. 31 · CHEONAN GIRLS' HIGH SCHOOL</div>
+      <h1>천안여고 AI 박람회<br>오프닝 무대</h1>
+      <p class="lead">카메라와 손짓으로 여는 20분. 첫눈으로 시작해 손짓 전시, 변신 무대, 학생 DJ의 교가 리믹스를 거쳐 개막 카운트다운까지 이어집니다.</p>
+      <div class="btns">
+        <a class="btn main" href="stage/">무대 열기 →</a>
+        <a class="btn sub" href="manual.html">사용설명서</a>
+        <a class="btn sub" href="https://github.com/Park-Tae-hyung/CGHS-AI-EXPO-Opening-Stage/archive/refs/heads/main.zip">오프라인용 내려받기</a>
+      </div>
+      <p class="hint">크롬에서 열고, 카메라와 마이크를 허용해 주세요. 카메라가 없으면 첫 화면에서 <b>마우스로 연습</b>을 누르면 됩니다.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="flow">
+  <div class="wrap">
+    <h2>20분 무대 순서</h2>
+    <p class="sec-sub">무대 화면에서 숫자키를 누르면 그 장면으로 바로 갑니다. 방향키나 발표용 리모컨으로도 차례대로 넘어갑니다.</p>
+    <div class="flow">
+      <article class="scene"><img src="assets/scene_1.jpg" alt="눈 내리는 학교 위로 박람회 제목이 뜬 첫 장면" loading="lazy"><div class="tx"><h3><span class="key">1</span>첫눈</h3><p>어두운 학교를 손으로 비춥니다. 손바닥을 펴거나 박수를 치면 불이 켜지고 눈이 내립니다.</p></div></article>
+      <article class="scene"><div class="ph">인사</div><div class="tx"><h3><span class="key">2</span>인사</h3><p>손바닥을 펴면 "안녕하세요", 검지는 응원봉 빛, 두 손바닥은 행사 로고.</p></div></article>
+      <article class="scene"><img src="assets/scene_3.jpg" alt="함성 게이지가 100을 가리키는 화면" loading="lazy"><div class="tx"><h3><span class="key">3</span>함성 게이지</h3><p>함성으로 게이지를 채웁니다. G 키로 "천안!" → "여고!" → "지금, 데뷔!" 응원.</p></div></article>
+      <article class="scene"><div class="ph">거인과 눈송이</div><div class="tx"><h3><span class="key">4</span>거인과 눈송이</h3><p>손을 휘두르면 눈이 날리고, 주먹을 쥐면 뭉쳤다가 펴면 터집니다.</p></div></article>
+      <article class="scene"><img src="assets/scene_5.jpg" alt="양손으로 만든 액자 안에 학교 사진이 걸린 화면" loading="lazy"><div class="tx"><h3><span class="key">5</span>손짓 전시</h3><p>엄지·검지 액자에 사진, 손바닥 위 3D 모형, 손을 기울여 필터 고르기.</p></div></article>
+      <article class="scene"><img src="assets/scene_6.jpg" alt="손끝으로 그린 나비가 날갯짓하는 화면" loading="lazy"><div class="tx"><h3><span class="key">6</span>눈빛 드로잉</h3><p>손끝으로 그린 나비가 손바닥을 펴면 날아오릅니다.</p></div></article>
+      <article class="scene"><img src="assets/scene_7.jpg" alt="몸에 맞춰 무대 재킷이 입혀지는 화면" loading="lazy"><div class="tx"><h3><span class="key">7</span>변신 무대</h3><p>팔을 뻗으면 재킷, 무릎을 들면 팬츠. 포즈 투표와 에코 댄스.</p></div></article>
+      <article class="scene"><div class="ph">오늘의 센터</div><div class="tx"><h3><span class="key">8</span>오늘의 센터</h3><p>두 손을 벌릴수록 모자이크가 풀리며 선생님이 공개됩니다.</p></div></article>
+      <article class="scene"><div class="ph">댄스 배틀</div><div class="tx"><h3><span class="key">9</span>댄스 배틀</h3><p>화면 왼쪽과 오른쪽 중 더 많이 움직인 팀이 이깁니다.</p></div></article>
+      <article class="scene"><img src="assets/scene_dj.jpg" alt="학생 DJ 부스 화면, 학교 소리 패드 네 개와 두 개의 덱" loading="lazy"><div class="tx"><h3><span class="key">-</span>학생 DJ 부스</h3><p>우리 학교의 소리 → 객석 박자 → 교가 리믹스 → 클럽 DJ 세트.</p></div></article>
+      <article class="scene"><img src="assets/scene_0.jpg" alt="학교 물건으로 만든 숫자 10 카운트다운 화면" loading="lazy"><div class="tx"><h3><span class="key">0</span>개막</h3><p>학교 물건으로 만든 10 → 1 카운트다운, 눈송이가 제목으로 모입니다.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="check">
+  <div class="wrap">
+    <h2>무대 전 점검</h2>
+    <p class="sec-sub">공연 전날, 무대에서 쓸 노트북으로 한 번 끝까지 열어 보세요.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>여는 순서</h3>
+        <ol>
+          <li>크롬에서 이 페이지를 열고 <b>무대 열기</b>를 누릅니다.</li>
+          <li><b>무대 시작</b>을 누르고 카메라와 마이크를 <b>허용</b>합니다.</li>
+          <li><b>F</b> 키로 전체 화면, <b>H</b> 키로 조작법을 봅니다.</li>
+          <li>처음 열 때는 손 인식 파일과 소리·영상을 받느라 1분쯤 걸릴 수 있습니다. 두 번째부터는 빨리 열립니다.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>자주 쓰는 키</h3>
+        <div class="keys">
+          <span class="key">F</span><span>전체 화면</span>
+          <span class="key">H</span><span>조작법 보기</span>
+          <span class="key">B</span><span>화면 암전</span>
+          <span class="key">Esc</span><span>모든 소리 멈춤</span>
+          <span class="key">M</span><span>마우스 연습 모드 (장면 6에서는 그림 움직이기)</span>
+          <span class="key">D</span><span>손 인식 상태 보기</span>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>인터넷이 불안하면</b> 위의 <b>오프라인용 내려받기</b>로 받은 폴더를 노트북에 두고, <code>stage</code> 폴더 안의 <code>start.bat</code>을 더블클릭하세요. 인터넷 없이 같은 무대가 열립니다. <code>index.html</code>을 더블클릭해서 열면 손 인식이 동작하지 않습니다.</div>
+  </div>
+</section>
+
+<section id="edit">
+  <div class="wrap">
+    <h2>사진·음악 바꾸기</h2>
+    <p class="sec-sub">설정은 모두 <code>stage/config.js</code> 한 파일에 있습니다. 깃허브 웹에서 고치면 1~2분 뒤 이 주소에 반영됩니다.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>사진 넣기 (손짓 전시)</h3>
+        <ol>
+          <li>저장소의 <code>stage/photos</code> 폴더에서 <b>Add file → Upload files</b>로 사진을 올립니다.</li>
+          <li><code>stage/config.js</code>를 열고 연필 아이콘을 누릅니다.</li>
+          <li><code>exhibit.photos</code>에서 교장·교감·담임 선생님 줄의 <code>src</code>에 파일 이름, <code>name</code>에 성함을 적습니다.<br>예: <code>{ src: "photos/principal.jpg", role: "교장선생님", name: "홍길동" }</code></li>
+          <li><b>Commit changes</b>를 누르고 1~2분 뒤 무대 화면을 새로고침합니다.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>원곡 넣기 (DJ 부스 · 변신 무대)</h3>
+        <ol>
+          <li>원곡 파일은 <b>오프라인 폴더</b>의 <code>stage/sounds</code>에 넣습니다.</li>
+          <li><code>stage/config.js</code>의 <code>dj.club</code>에서 곡마다 <code>file</code>에 파일 이름, <code>cue</code>에 후렴 첫 박의 초를 적습니다.</li>
+          <li>변신 무대 음악은 <code>idol.music</code>과 <code>idol.musicCue</code>에 적습니다.</li>
+          <li>원곡을 넣기 전에는 곡마다 연습 비트가 나오고 화면에 "원곡 넣기 전 · 연습 비트"가 표시됩니다.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><b>이 주소는 누구나 열 수 있는 공개 페이지입니다.</b> 선생님 사진은 본인 동의를 받은 뒤에 올리고, 상업 음원은 깃허브에 올리지 말고 오프라인 폴더에만 넣어 주세요.</div>
+    <div class="note blue">카메라 영상과 마이크 소리는 브라우저 안에서만 처리되고 어디로도 전송되지 않습니다.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>천안여자고등학교 AI 박람회 · 2026. 12. 31 · 오프닝 무대 웹앱</span>
+    <span><a href="manual.html">사용설명서</a> · <a href="https://github.com/Park-Tae-hyung/CGHS-AI-EXPO-Opening-Stage">저장소</a></span>
+  </div>
+</footer>
+</body>
+</html>
