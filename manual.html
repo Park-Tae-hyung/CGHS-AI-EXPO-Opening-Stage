@@ -15,7 +15,7 @@ pre{margin:0;white-space:pre-wrap;font-family:"Apple SD Gothic Neo","Malgun Goth
 pre a{color:#0b6aa8}
 </style></head><body>
 <header><div class="wrap"><a href="./">← 홈으로</a><h1>CGHS AI EXPO 오프닝 무대 웹앱 (겨울판 · 손짓 전시 추가) 사용설명서</h1></div></header>
-<div class="wrap"><nav><a href="#m0">실행 방법 (온라인)</a><a href="#m1">실행 방법 (인터넷 없이)</a><a href="#m2">장면 (숫자키, 또는 방향키·발표용 리모컨으로 이동. 순서: 1 2 3 4 5 6 7 8 9 - 0)</a><a href="#m3">어느 장면에서나 쓰는 키</a><a href="#m4">사진·음악·문구 바꾸기 (config.js 를 메모장으로 열어 따옴표 안만 수정, 저장 후 F5)</a><a href="#m5">전신 모션(장면 7) 준비</a><a href="#m6">손짓 전시(장면 5)와 눈빛 드로잉(장면 6) 준비</a></nav>
+<div class="wrap"><nav><a href="#m_music">Suno로 만든 노래</a><a href="#m0">실행 방법 (온라인)</a><a href="#m1">실행 방법 (인터넷 없이)</a><a href="#m2">장면 (숫자키, 또는 방향키·발표용 리모컨으로 이동. 순서: 1 2 3 4 5 6 7 8 9 - 0)</a><a href="#m3">어느 장면에서나 쓰는 키</a><a href="#m4">사진·음악·문구 바꾸기 (config.js 를 메모장으로 열어 따옴표 안만 수정, 저장 후 F5)</a><a href="#m5">전신 모션(장면 7) 준비</a><a href="#m6">손짓 전시(장면 5)와 눈빛 드로잉(장면 6) 준비</a></nav>
 <section id="m0"><h2>실행 방법 (온라인)</h2><pre>1. 크롬에서 <a href="https://park-tae-hyung.github.io/CGHS-AI-EXPO-Opening-Stage/">https://park-tae-hyung.github.io/CGHS-AI-EXPO-Opening-Stage/</a> 을 열고 [무대 열기]를 누릅니다.
 2. [무대 시작]을 누르고, 카메라와 마이크를 [허용]합니다.
 3. F 키로 전체 화면, H 키로 조작법을 봅니다.
@@ -65,7 +65,7 @@ pre a{color:#0b6aa8}
                 ③ 교가 리믹스(공연 컷 1분 7초): 화면 제목이 B 덱 스타트 → 우리의 교가 → 왼쪽, 오른쪽 → 마이크 준비 → 다 같이! → 천안여고! → 마지막 박수 → 엔딩 포즈로 바뀝니다.
                    곡이 끝나면 자동으로 ④로 넘어갑니다(Space 로 먼저 넘길 수도 있습니다).
                 ④ 클럽 DJ 세트: 곡 제목, 8마디 진행 표시, 두 마디마다 바뀌는 객석 신호. Space 또는 X = 다음 곡.
-                   원곡 파일을 넣기 전에는 곡마다 다른 연습 비트가 나오고 화면에 &#x27;원곡 넣기 전 · 연습 비트&#x27;라고 표시됩니다.
+                   세 곡(Red Signal · Clap Clap Winter · Midnight Snowfall)은 Suno로 만든 곡이 들어 있어 바로 재생됩니다.
                 손동작: 턴테이블 위에서 주먹 = 재생/멈춤, 손바닥 높이 = 필터, 빠르게 흔들기 = 스크래치, 화면 아래에서 검지 = 크로스페이더.
                 ②~④에서는 패드가 킥 · 클랩 · 라이저 · 임팩트가 됩니다(Q = 곡 전환 모드).
                 Z = 한 단계 뒤로, A / S = 덱 A·B 재생, C = 교가 버전 바꾸기, 쉼표 / 마침표 = 크로스페이더,
@@ -87,16 +87,27 @@ I              손짓 전시(장면 5)로 바로 가기 (DJ 부스에서는 큐 
 - 손바닥 위 3D     들어 있는 예시는 건물 · 마스코트 · 선생님 세 가지입니다. 직접 만든 모형은 models 폴더에 GLB 파일을 넣고
                    exhibit.models 에 { name: &quot;우리 학교 마스코트&quot;, file: &quot;mascot.glb&quot; } 처럼 적습니다.
 - 선생님 사진       quiz 폴더 + quiz 목록(이름과 한 줄 편지)
-- DJ 원곡 넣기      sounds 폴더에 mp3 를 넣고 config.js 의 dj.club 에서 해당 곡의 file 에 파일 이름을, cue 에 후렴 첫 박의 초를 적습니다.
-                   예) { title: &quot;REDRED&quot;, artist: &quot;CORTIS&quot;, file: &quot;redred.mp3&quot;, cue: 42.5, bpm: 128, ... }
-                   곡을 바꾸려면 title · artist 도 함께 바꾸면 됩니다. 교가 리믹스 두 가지는 이미 들어 있습니다.
-- 변신 음악         idol.music 에 파일 이름을 적으면 재킷이 입혀지는 순간 재생됩니다.
+- DJ 곡 바꾸기      sounds 폴더에 mp3 를 넣고 config.js 의 dj.club 에서 해당 곡의 file 에 파일 이름을, cue 에 시작할 초를 적습니다.
+                   예) { title: &quot;Red Signal (Club Mix)&quot;, artist: &quot;천안여고 AI 박람회 · Suno&quot;, file: &quot;club1_red_signal.mp3&quot;, cue: 16, bpm: 128.6, ... }
+                   상업 음원은 공개 홈페이지(깃허브)에 올리지 말고, 내려받은 오프라인 폴더의 sounds 에만 넣어 주세요.
+- 교가 (DJ 부스)    dj.deckB 첫 곡이 Suno로 만든 &#x27;K-pop 보이그룹 교가&#x27;(gyoga_kpop.mp3)입니다. C 키로 전에 보내 주신 교가 리믹스 두 곡으로 바꿀 수 있습니다.
+- 변신 음악         idol.music = debut_now.mp3 (&#x27;지금, 데뷔!&#x27;). 재킷이 입혀지는 순간 후렴(37.7초)부터 재생됩니다.
+- 장면 테마곡       bgm.opening = first_snow.mp3 (&#x27;첫눈&#x27;, 장면 1에서 불이 켜질 때), bgm.finale = gyoga_kpop.mp3 (개막 카운트다운이 끝날 때 &#x27;아 천안여고&#x27; 후렴부터).
+                   장면을 넘기면 천천히 꺼지고, Esc 키로 바로 멈춥니다.
 - 카운트다운 영상    video/countdown.mp4. finale.countdownVideo 를 &quot;&quot; 로 비우면 숫자 5 → 1 로 셉니다.
-- 댄스 배틀 음악    battle.music
+- 댄스 배틀 음악    battle.music = snow_battle.mp3 (&#x27;눈싸움 배틀&#x27;)
 - 변신 대사         idol.line (AI 음성) 또는 idol.voiceFile (본인 녹음 파일)
 - 그림 위 문장       draw.sentence      학생 작품  draw.artwork      그림의 움직임  draw.motion (flight / bounce / orbit)
 - 사전 영상         video 폴더 + clips.teaser / clips.transform
 - 의상 그림         img/jacket.webp, img/pants.webp 를 같은 이름의 다른 그림(투명 배경)으로 바꿀 수 있습니다.</pre></section>
+<section id="m_music"><h2>Suno로 만든 노래 (sounds 폴더)</h2><pre>- gyoga_kpop.mp3        천안여고 교가 · K-pop 보이그룹 ver. (악보 가사, 피아노 반주 선율)   DJ 부스 교가 · 개막 피날레
+- first_snow.mp3        첫눈 (First Snow)          장면 1 첫눈
+- debut_now.mp3         지금, 데뷔!                장면 7 변신
+- snow_battle.mp3       눈싸움 배틀                장면 9 댄스 배틀
+- club1_red_signal.mp3  Red Signal (Club Mix)      DJ 부스 클럽 세트 1
+- club2_clap_clap.mp3   Clap Clap Winter           DJ 부스 클럽 세트 2
+- club3_midnight.mp3    Midnight Snowfall (연주곡)  DJ 부스 클럽 세트 3
+가사는 무대 흐름에 맞춰 새로 썼고(교가는 악보 가사 그대로), 실제 가수의 이름·목소리·곡은 쓰지 않았습니다.</pre></section>
 <section id="m5"><h2>전신 모션(장면 7) 준비</h2><pre>- 웹캠을 고정하고, 양팔을 벌려도 손끝이 잘리지 않고 머리 위와 신발 아래에 여백이 생기는 거리에 섭니다. 그 자리에 테이프를 붙입니다.
 - 화면에는 한 사람만 서야 합니다. 정면 조명을 비춥니다.
 - 인식이 끊기면 가운데로 돌아와 두 발로 서고 팔을 내립니다. 입었던 의상은 유지됩니다.
