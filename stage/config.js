@@ -50,6 +50,11 @@ window.STAGE_CONFIG = {
   exhibit: {
     photos: [
       { src: "photos/christmas2026.jpg", role: "천안여고", name: "메리 크리스마스 2026" },
+      { src: "photos/birthday.jpg", role: "천안여고", name: "생신 축하드려요" },
+      { src: "photos/cafe_print.jpg", role: "천안여고", name: "추억 한 장" },
+      { src: "photos/carousel1.jpg", role: "천안여고", name: "회전목마 위에서" },
+      { src: "photos/carousel2.jpg", role: "천안여고", name: "놀이공원 나들이" },
+      { src: "photos/cafe_selfie.jpg", role: "천안여고", name: "다 같이 브이!" },
       { src: "photos/sample1.jpg", role: "학교", name: "(예시) 천안여고의 어제" },
       { src: "photos/sample2.jpg", role: "학교", name: "(예시) 오늘의 수업" },
       { src: "photos/sample3.jpg", role: "학교·동아리", name: "(예시) 동아리와 축제" },
