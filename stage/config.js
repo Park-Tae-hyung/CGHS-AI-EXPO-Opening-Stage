@@ -49,6 +49,7 @@ window.STAGE_CONFIG = {
   // guide = 화면 아래 안내 띠(지금 할 손짓). 공연 때 가리려면 false, 또는 장면 안에서 G 키.
   exhibit: {
     photos: [
+      { src: "photos/christmas2026.jpg", role: "천안여고", name: "메리 크리스마스 2026" },
       { src: "photos/sample1.jpg", role: "학교", name: "(예시) 천안여고의 어제" },
       { src: "photos/sample2.jpg", role: "학교", name: "(예시) 오늘의 수업" },
       { src: "photos/sample3.jpg", role: "학교·동아리", name: "(예시) 동아리와 축제" },
