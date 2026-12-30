@@ -48,7 +48,10 @@
   #gin li.now{background:rgba(255,215,106,.16);border-radius:.5em;padding:.15em .3em;margin:0 -.3em}
   #gin li.done{opacity:.5}
   #gin .gmus{margin-top:.55em;color:#ffb3d1}
-  #gin .gkeys{margin-top:auto;padding-top:.6em;display:flex;flex-wrap:wrap;gap:.3em .55em;font-size:.86em;align-items:center}
+  #gin .gnext{margin-top:auto;padding:.35em .5em;border-radius:.6em;background:rgba(255,215,106,.14);border:2px dashed rgba(255,215,106,.55);color:#fff6e0}
+  #gin .gnext b{font-weight:400;color:#ffd76a}
+  #gin .gnext kbd{border-color:rgba(255,215,106,.85);color:#ffd76a}
+  #gin .gkeys{padding-top:.5em;display:flex;flex-wrap:wrap;gap:.3em .55em;font-size:.86em;align-items:center}
   #gin .gkeys .gk{display:inline-flex;align-items:center;gap:.25em}
   #gin kbd{font-family:inherit;display:inline-block;min-width:1.3em;padding:0 .35em;border:2px solid rgba(255,246,224,.85);border-radius:.45em .55em .4em .6em;color:#fff6e0;text-align:center;line-height:1.3;box-shadow:0 2px 0 rgba(0,0,0,.35)}
   #gin .gfoot{margin-top:.55em;font-size:.72em;color:rgba(255,246,224,.7)}
@@ -87,7 +90,9 @@
     <tr><td>Space, Q, J, K, U, I, ↑↓ (DJ)</td><td>B(교가)로 전환 / 패드 모드 / 큐 복귀 A·B / 큐 저장 A·B / 출력 음량</td></tr>
     <tr><td>Esc</td><td>모든 소리 멈춤</td></tr>
     <tr><td>G (장면 3, 0)</td><td>응원 3단계</td></tr>
-    <tr><td>→ / PageDown, ← / PageUp</td><td>다음 장면, 이전 장면 (발표용 리모컨)</td></tr>
+    <tr><td>→ / PageDown</td><td>무선 프레젠터(포인터) ▶ 버튼. 파워포인트처럼 장면 안의 다음 단계를 먼저 진행하고, 마지막 단계 뒤에는 다음 장면으로 넘어갑니다. 왼쪽 설명서의 '포인터 다음' 칸에 다음에 일어날 일이 나옵니다.</td></tr>
+    <tr><td>← / PageUp</td><td>프레젠터 ◀ 버튼. 이전 장면으로 돌아갑니다. 음악·배틀·카운트다운이 진행 중이면 3초 안에 한 번 더 눌러야 넘어갑니다.</td></tr>
+    <tr><td>. (마침표)</td><td>프레젠터의 화면 끄기 버튼. B 키와 같은 암전 (손짓 전시와 DJ 부스에서는 필터·크로스페이더)</td></tr>
     <tr><td>Space / Enter</td><td>지금 장면의 핵심 동작을 손 대신 실행 (인식이 안 될 때 백업)</td></tr>
     <tr><td>N</td><td>다음 사진, 다음 퀴즈, 다음 학년(함성), 다음 변신</td></tr>
     <tr><td>R</td><td>지금 장면 처음부터 다시</td></tr>
@@ -1281,14 +1286,15 @@ function guideHTML(){
   for(const [ic, tx] of G.steps) h += `<li><span class="gi">${ic}</span><span>${tx}</span></li>`;
   h += '</ol>';
   if(G.music) h += `<div class="gmus">♪ ${G.music}</div>`;
+  h += `<div class="gnext"><kbd>▶</kbd> 포인터 다음 : <b>${presLabel()}</b></div>`;
   h += '<div class="gkeys">'+G.keys.map(([k,t])=>`<span class="gk"><kbd>${k}</kbd>${t}</span>`).join('')+'</div>';
-  h += '<div class="gfoot">L 설명서 숨기기 · H 전체 조작법 · ← → 장면 이동</div>';
+  h += '<div class="gfoot">L 설명서 숨기기 · H 전체 조작법 · 숫자 키 장면 바로 가기</div>';
   return h;
 }
 function guideTick(){
   if(!GW) return;
   guideEl.classList.toggle('hide', blackout);
-  const sig = S+'|'+(S===11 ? st.prog : '');
+  const sig = S+'|'+(S===11 ? st.prog : '')+'|'+presLabel();
   if(sig!==guideSig){ guideSig = sig; gin.innerHTML = guideHTML(); guideFit(); }
   if(++guideN % 5) return;
   // 무대 왼쪽 가장자리를 흐리게 늘여 배경으로 쓰고, 밝기에 맞춰 어둡게 눌러 글씨가 늘 잘 보이게 한다
@@ -1297,6 +1303,81 @@ function guideTick(){
   if(guideN % 30 === 0){ glx.drawImage(gbg, 0, 0, 6, 6); const d = glx.getImageData(0,0,6,6).data; let L = 0; for(let k=0;k<d.length;k+=4) L += (0.2126*d[k]+0.7152*d[k+1]+0.0722*d[k+2])/255; L /= 36; gDark = clamp(0.35 + L*0.9, 0.45, 0.86); }
   const gr = gbx.createLinearGradient(0,0,w,0); gr.addColorStop(0, `rgba(5,9,28,${gDark})`); gr.addColorStop(1, `rgba(5,9,28,${gDark*0.82})`);
   gbx.fillStyle = gr; gbx.fillRect(0,0,w,h);
+}
+
+/* ---------- 무선 프레젠터(포인터): 파워포인트처럼 장면 안의 다음 단계를 먼저, 마지막 단계 뒤에는 다음 장면 ---------- */
+// 프레젠터의 ▶ 버튼은 PageDown 또는 →, ◀ 버튼은 PageUp 또는 ← 키로 들어온다.
+// presStep() 은 지금 장면에서 다음에 할 일을 [안내 문구, 실행 함수, 상태] 로 돌려주고, 할 일이 없으면 null(= 다음 장면) 을 돌려준다.
+function presChant(list){ const L = list || ['천안!','여고!','지금, 데뷔!'], c = st.chant||0; return `응원 ${c+1}단계 "${L[c]||''}"`; }
+function presStep(){
+  const sc = SCENES[S]; if(!sc) return null;
+  if(S===1){ if(!st.on) return ['불 켜기 · 첫눈', ()=>sc.wake()]; }
+  else if(S===3){
+    const teams = st.teams||[];
+    if(!st.pTeam && (st.chant||0)<3) return [presChant(CFG.cheer&&CFG.cheer.chant), ()=>chantStep()];
+    if(!st.pTeam) return [(teams[0]||'첫 팀')+' 함성 게이지', ()=>{ if(st.chant) chantStep(); st.pTeam = true; st.r = 0; st.gauge = 0; st.full = 0; }];
+    if(st.r < teams.length-1) return [teams[st.r+1]+' 함성 게이지', ()=>sc.next()];
+  }
+  else if(S===5){
+    exInit(); const P = EX.photos||[];
+    if(st.focus!=='photo') return ['사진 액자 띄우기', ()=>{ if(P[st.exI] && P[st.exI].demo){ const f = P.findIndex(p=>!p.demo); if(f>=0) st.exI = f; } sc.byKey(); st.focus = 'photo'; st.fOpen = false; sc.tip(exCaption(P[st.exI])); }];
+    let j = -1; for(let i=st.exI+1; i<P.length; i++) if(!P[i].demo){ j = i; break; }
+    if(j>=0) return ['다음 사진 · '+(P[j].name||P[j].role||''), ()=>{ sc.byKey(); sc.photo(j-st.exI); st.focus = 'photo'; st.fOpen = false; }];
+  }
+  else if(S===7){
+    if(!st.jk) return ['재킷 입히기', ()=>sc.wear('jk')];
+    if(!st.pt) return ['팬츠 입히기', ()=>sc.wear('pt')];
+  }
+  else if(S===8){
+    if(quiz.length){
+      if(!st.done) return ['선생님 공개', ()=>sc.reveal()];
+      if(st.q < quiz.length-1) return ['다음 선생님', ()=>sc.next()];
+    }
+  }
+  else if(S===9){
+    if(st.phase==='ready') return ['배틀 시작', ()=>sc.action()];
+    if(st.phase==='count' || st.phase==='run') return ['(배틀 진행 중)', null];
+  }
+  else if(S===11){
+    if(st.prog===0){ const n = st.layers.indexOf(false), sn = (CFG.dj&&CFG.dj.schoolSounds)||[];
+      return [n>=0 ? ((sn[n]&&sn[n][0])||('패드 '+(n+1)))+' 소리 넣기' : '객석에 박자 넘기기', ()=>sc.action()]; }
+    if(st.prog===1) return st.hand===99 ? ['(카운트 중)', null, 'wait'] : ['짝! 4, 3, 2, 1 → 교가 시작', ()=>sc.action()];
+    if(st.prog===2) return ['클럽 DJ 세트로 (교가 중에는 두 번 누르기)', ()=>sc.action(), 'confirm'];
+    const L = (DJ.lists&&DJ.lists[0])||[], d = DJ.decks&&DJ.decks[0];
+    if(d && L.length && d.idx < L.length-1) return ['다음 곡 · '+(L[d.idx+1].title||''), ()=>sc.action()];
+  }
+  else if(S===10){
+    if(st.phase==='float'){
+      if((st.chant||0)<3) return [presChant(CFG.cheer&&CFG.cheer.finaleChant ? CFG.cheer.finaleChant : ['천안!','여고!','지금, 개막!']), ()=>chantStep()];
+      return ['카운트다운 시작', ()=>{ chantStep(); sc.action(); }];
+    }
+    return ['(마지막 장면)', null, 'end'];
+  }
+  return null;
+}
+// 음악이나 배틀이 한창일 때는 실수로 넘어가지 않도록 한 번 더 눌러야 장면이 바뀐다
+function presBusy(){ return (S===11 && DJ.decks && DJ.decks.some(d=>d && d.playing)) || (S===9 && (st.phase==='count' || st.phase==='run')) || (S===10 && st.phase!=='float'); }
+let presArm = {t:-9, d:0};
+function presMove(d){
+  const i = ORDER.indexOf(S);
+  if((d>0 && i>=ORDER.length-1) || (d<0 && i<=0)){ flash(d>0 ? '마지막 장면입니다' : '첫 장면입니다'); return; }
+  if(presBusy() && !(presArm.d===d && T-presArm.t<3)){ presArm = {t:T, d}; flash(d>0 ? '진행 중입니다. 한 번 더 누르면 다음 장면으로 넘어갑니다' : '진행 중입니다. 한 번 더 누르면 이전 장면으로 돌아갑니다'); return; }
+  presArm = {t:-9, d:0}; stepScene(d);
+}
+function presNext(){
+  const r = presStep();
+  if(r && r[1] && r[2]==='confirm' && !(presArm.d===2 && T-presArm.t<3)){ presArm = {t:T, d:2}; flash('교가가 나오는 중입니다. 한 번 더 누르면 클럽 DJ 세트로 넘어갑니다'); return; }
+  if(r && r[1]){ presArm = {t:-9, d:0}; r[1](); return; }
+  if(r && r[2]==='wait'){ flash('잠시만요, 진행 중입니다'); return; }
+  presMove(1);
+}
+function presPrev(){ presMove(-1); }
+function presLabel(){
+  const r = presStep(), i = ORDER.indexOf(S);
+  if(r && r[1]) return r[0];
+  if(r && (r[2]==='wait' || r[2]==='end')) return r[0];
+  if(i>=ORDER.length-1) return '(마지막 장면)';
+  const n = ORDER[i+1]; return '다음 장면 · '+(SCENES[n] ? SCENES[n].name : '') + (r ? ' (두 번 누르기)' : '');
 }
 
 function go(n){ if(!SCENES[n]) return; if(SCENES[S].leave) SCENES[S].leave(); fairyOn = false; S = n; sceneT0 = T; sparks = []; g.setTransform(1,0,0,1,0,0); SCENES[S].init(); try{ speechSynthesis.cancel(); }catch(e){} }
@@ -1341,6 +1422,8 @@ addEventListener('keyup', e=>{ mouse.shift = e.shiftKey; mouse.ctrl = e.ctrlKey;
 addEventListener('keydown', e=>{
   mouse.shift = e.shiftKey; mouse.ctrl = e.ctrlKey;
   if(document.getElementById('start').style.display !== 'none') return;
+  // 프레젠터의 '슬라이드 쇼 시작' 버튼(F5)이 무대를 새로 고치지 않게 막는다
+  if(e.key==='F5'){ e.preventDefault(); flash('무대 중에는 F5 새로 고침이 막혀 있습니다. 새로 고침은 Ctrl+R'); return; }
   const c = e.code || '', k = c.startsWith('Key') ? c.slice(3).toLowerCase() : e.key;
   const dm = c.match(/^(?:Digit|Numpad)([0-9])$/), sc = SCENES[S];
   if(sc.keys && sc.key && k.length===1 && sc.keys.includes(k)){ sc.key(k); e.preventDefault(); }
@@ -1350,8 +1433,9 @@ addEventListener('keydown', e=>{
   else if(k==='t'){ playClip(CFG.clips && CFG.clips.teaser); }
   else if(k==='Escape'){ DJ.stop(); BGM.stop(0); if(beatTimer){ clearInterval(beatTimer); beatTimer = null; } if(clipEl) playClip(); try{ speechSynthesis.cancel(); }catch(e){} flash('소리를 모두 멈췄습니다'); }
   else if(S===11 && (k==='ArrowUp' || k==='ArrowDown') && master){ master.gain.value = clamp(master.gain.value+(k==='ArrowUp'?0.08:-0.08), 0, 1); flash('출력 '+Math.round(master.gain.value*100)+'%'); e.preventDefault(); }
-  else if(k==='ArrowRight' || k==='PageDown'){ stepScene(1); e.preventDefault(); }
-  else if(k==='ArrowLeft' || k==='PageUp'){ stepScene(-1); e.preventDefault(); }
+  else if(k==='ArrowRight' || k==='PageDown'){ presNext(); e.preventDefault(); }
+  else if(k==='ArrowLeft' || k==='PageUp'){ presPrev(); e.preventDefault(); }
+  else if(k==='.'){ blackout = !blackout; }
   else if(k===' ' || k==='Enter'){ SCENES[S].action && SCENES[S].action(); e.preventDefault(); }
   else if(k==='n'){ SCENES[S].next && SCENES[S].next(); }
   else if(k==='r'){ go(S); }
@@ -1380,7 +1464,7 @@ async function start(useCam){
   else { sim = true; mouse.two = false; document.body.classList.add('sim'); }
   try{ initAudio(stream); }catch(e){}
   try{ speechSynthesis.getVoices(); }catch(e){}
-  document.getElementById('start').style.display = 'none';
+  document.getElementById('start').style.display = 'none'; if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   mouse.x = W/2; mouse.y = H/2; go(1); requestAnimationFrame(t=>{ last = t; frame(t); });
 }
 resize();
