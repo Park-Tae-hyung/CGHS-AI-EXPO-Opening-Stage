@@ -26,6 +26,10 @@
   #help td{padding:5px 14px;border-bottom:1px solid #2c3358;vertical-align:top}
   #help td:first-child{color:#ffcc33;font-weight:700;white-space:nowrap}
   #help h2{margin:0 0 12px}
+  #ptest{margin:10px auto 0;max-width:560px;padding:8px 14px;border-radius:10px;background:rgba(255,215,106,.12);border:1px dashed rgba(255,215,106,.6);color:#ffe9a8;font-size:15px}
+  #ptest.ok{background:rgba(79,214,230,.18);border-color:#4fd6e6;color:#d8fbff}
+  #focusWarn{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20;display:none;padding:10px 18px;border-radius:12px;background:#ffcc33;color:#1a1300;font:700 18px/1.3 sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:90vw;text-align:center}
+  #focusWarn.on{display:block}
   /* 왼쪽 손글씨 설명서 (L 키로 켜고 끄기) */
   @font-face{font-family:"GuideHand";src:url("fonts/guide-hand.woff2") format("woff2");font-display:block}
   @font-face{font-family:"GuideNum";src:url("fonts/guide-num.woff2") format("woff2");unicode-range:U+0030-0039;font-display:block}
@@ -61,6 +65,7 @@
 <video id="video" playsinline muted></video>
 <canvas id="three"></canvas>
 <canvas id="cv"></canvas>
+<div id="focusWarn">⚠ 무대 창이 선택되어 있지 않아 포인터 신호가 들어오지 않습니다. 무대 화면을 마우스로 한 번 클릭해 주세요.</div>
 <div id="guide" aria-live="polite"><canvas id="gbg"></canvas><div id="gin"></div></div>
 
 <div id="start">
@@ -70,6 +75,7 @@
   <button id="goSim" class="ghost" type="button">카메라 없이 마우스로 연습</button>
   <button id="goPractice" class="ghost" type="button">연습 영상으로 전신 모션 시험</button>
   <p id="msg"></p>
+  <p id="ptest">포인터 시험: 포인터의 ▶ ◀ 버튼을 눌러 보세요. 받은 신호가 여기에 나옵니다. (▶ 버튼을 누르면 무대가 시작됩니다)</p>
   <p>시작한 뒤 <b>H</b> 키를 누르면 조작법이 나옵니다.</p>
   <p class="homelink"><a href="../">← 홈페이지</a> · <a href="../manual.html">사용설명서</a></p>
 </div>
@@ -87,11 +93,11 @@
     <tr><td>M, Y, K, J, U, X, N, G (장면 6)</td><td>그림 움직이기 / 움직임 바꾸기 / 나비 예시 / 큰 하트 / 눈 스프레이 / 한 획 취소 / 문장 공개 / 안내 띠</td></tr>
     <tr><td>Space, C, K, O, V, X, Y, P (장면 7)</td><td>의상 입히기 / 고정 재킷 / 위치 고정 / 마이크 / 목소리 / 포즈 투표 / 인식 재시작 / 변신 영상</td></tr>
     <tr><td>A, S, X, C, 쉼표, 마침표 (DJ)</td><td>덱 A·B 재생 / 다음 곡 A·B / 크로스페이더 좌·우</td></tr>
-    <tr><td>Space, Q, J, K, U, I, ↑↓ (DJ)</td><td>B(교가)로 전환 / 패드 모드 / 큐 복귀 A·B / 큐 저장 A·B / 출력 음량</td></tr>
+    <tr><td>Space, Q, J, K, U, I, [ ] (DJ)</td><td>B(교가)로 전환 / 패드 모드 / 큐 복귀 A·B / 큐 저장 A·B / 출력 음량</td></tr>
     <tr><td>Esc</td><td>모든 소리 멈춤</td></tr>
     <tr><td>G (장면 3, 0)</td><td>응원 3단계</td></tr>
-    <tr><td>→ / PageDown</td><td>무선 프레젠터(포인터) ▶ 버튼. 파워포인트처럼 장면 안의 다음 단계를 먼저 진행하고, 마지막 단계 뒤에는 다음 장면으로 넘어갑니다. 왼쪽 설명서의 '포인터 다음' 칸에 다음에 일어날 일이 나옵니다.</td></tr>
-    <tr><td>← / PageUp</td><td>프레젠터 ◀ 버튼. 이전 장면으로 돌아갑니다. 음악·배틀·카운트다운이 진행 중이면 3초 안에 한 번 더 눌러야 넘어갑니다.</td></tr>
+    <tr><td>→ ↓ PageDown Tab</td><td>무선 프레젠터(포인터) ▶ 버튼. 파워포인트처럼 장면 안의 다음 단계를 먼저 진행하고, 마지막 단계 뒤에는 다음 장면으로 넘어갑니다. 왼쪽 설명서의 '포인터 다음' 칸에 다음에 일어날 일이 나옵니다.</td></tr>
+    <tr><td>← ↑ PageUp Backspace</td><td>프레젠터 ◀ 버튼. 이전 장면으로 돌아갑니다. 음악·배틀·카운트다운이 진행 중이면 3초 안에 한 번 더 눌러야 넘어갑니다.</td></tr>
     <tr><td>. (마침표)</td><td>프레젠터의 화면 끄기 버튼. B 키와 같은 암전 (손짓 전시와 DJ 부스에서는 필터·크로스페이더)</td></tr>
     <tr><td>Space / Enter</td><td>지금 장면의 핵심 동작을 손 대신 실행 (인식이 안 될 때 백업)</td></tr>
     <tr><td>N</td><td>다음 사진, 다음 퀴즈, 다음 학년(함성), 다음 변신</td></tr>
@@ -1290,7 +1296,7 @@ function guideHTML(){
   if(G.music) h += `<div class="gmus">♪ ${G.music}</div>`;
   h += `<div class="gnext"><kbd>▶</kbd> 포인터 다음 : <b>${presLabel()}</b></div>`;
   h += '<div class="gkeys">'+G.keys.map(([k,t])=>`<span class="gk"><kbd>${k}</kbd>${t}</span>`).join('')+'</div>';
-  h += '<div class="gfoot">L 설명서 숨기기 · H 전체 조작법 · 숫자 키 장면 바로 가기</div>';
+  h += '<div class="gfoot">L 설명서 숨기기 · H 전체 조작법 · 숫자 키 장면 바로 가기<br>포인터 신호 : <span id="gkey">'+(lastKey||'아직 없음')+'</span></div>';
   return h;
 }
 function guideTick(){
@@ -1411,6 +1417,7 @@ function frame(now){
   handCursor(); sceneTitle(); if(debug) drawDebug();
   if(blackout){ g.fillStyle = '#000'; g.fillRect(0,0,W,H); }
   guideTick();
+  if(++focusN % 15 === 0){ const fw = document.getElementById('focusWarn'); if(fw) fw.classList.toggle('on', document.getElementById('start').style.display==='none' && !document.hasFocus()); }
   if(EX.cv3) EX.cv3.classList.toggle('on', EX.overlay && S===5 && T-EX.shownT<0.08 && !blackout);
   requestAnimationFrame(frame);
 }
@@ -1421,22 +1428,40 @@ addEventListener('mousemove', e=>{ mouse.x = e.clientX-GW; mouse.y = e.clientY; 
 addEventListener('mousedown', e=>{ if(e.target===cv){ mouse.down = true; mouse.x = e.clientX-GW; mouse.y = e.clientY; } });
 addEventListener('mouseup', ()=>{ mouse.down = false; });
 addEventListener('keyup', e=>{ mouse.shift = e.shiftKey; mouse.ctrl = e.ctrlKey; });
+// 무선 프레젠터(포인터)는 기종마다 보내는 신호가 다르다. 흔히 쓰는 신호를 모두 '다음' / '이전'으로 받는다.
+const PRES_NEXT = new Set(['PageDown','ArrowRight','ArrowDown','MediaTrackNext','Tab']);
+const PRES_PREV = new Set(['PageUp','ArrowLeft','ArrowUp','MediaTrackPrevious','Backspace']);
+function presKind(e){ if(e.key==='Tab' && e.shiftKey) return -1; if(PRES_NEXT.has(e.key)) return 1; if(PRES_PREV.has(e.key)) return -1; return 0; }
+let lastKey = '', focusN = 0;
+function showKey(e, kind){
+  const nm = e.key===' ' ? 'Space' : (e.key==='Unidentified' || !e.key ? (e.code||'알 수 없는 신호') : e.key);
+  lastKey = nm + (kind>0 ? ' (다음)' : kind<0 ? ' (이전)' : '');
+  const pt = document.getElementById('ptest');
+  if(pt){ pt.textContent = '포인터 시험 · 받은 신호: ' + nm + (kind>0 ? ' → ▶ 다음 버튼으로 인식합니다' : kind<0 ? ' → ◀ 이전 버튼으로 인식합니다' : ' → 무대 이동에 쓰지 않는 키입니다'); pt.classList.toggle('ok', !!kind); }
+  const gk = document.getElementById('gkey'); if(gk) gk.textContent = lastKey;
+}
 addEventListener('keydown', e=>{
   mouse.shift = e.shiftKey; mouse.ctrl = e.ctrlKey;
-  if(document.getElementById('start').style.display !== 'none') return;
+  if(['Shift','Control','Alt','Meta'].includes(e.key)) return;
+  const kind = presKind(e); showKey(e, kind);
+  if(document.getElementById('start').style.display !== 'none'){
+    // 시작 화면에서 포인터 ▶ 를 누르면 카메라 무대를 시작한다
+    if(kind>0 && !e.repeat){ e.preventDefault(); start(true); }
+    else if(kind) e.preventDefault();
+    return;
+  }
   // 프레젠터의 '슬라이드 쇼 시작' 버튼(F5)이 무대를 새로 고치지 않게 막는다
   if(e.key==='F5'){ e.preventDefault(); flash('무대 중에는 F5 새로 고침이 막혀 있습니다. 새로 고침은 Ctrl+R'); return; }
+  if(kind){ e.preventDefault(); if(!e.repeat){ if(kind>0) presNext(); else presPrev(); } return; }
   const c = e.code || '', k = c.startsWith('Key') ? c.slice(3).toLowerCase() : e.key;
-  const dm = c.match(/^(?:Digit|Numpad)([0-9])$/), sc = SCENES[S];
+  const dm = /^[0-9]$/.test(e.key) ? c.match(/^(?:Digit|Numpad)([0-9])$/) : null, sc = SCENES[S];
   if(sc.keys && sc.key && k.length===1 && sc.keys.includes(k)){ sc.key(k); e.preventDefault(); }
   else if(dm){ go(+dm[1] || 10); }
   else if(k==='-' || c==='Minus' || c==='NumpadSubtract'){ go(11); }
   else if(k==='i'){ go(5); }
   else if(k==='t'){ playClip(CFG.clips && CFG.clips.teaser); }
   else if(k==='Escape'){ DJ.stop(); BGM.stop(0); if(beatTimer){ clearInterval(beatTimer); beatTimer = null; } if(clipEl) playClip(); try{ speechSynthesis.cancel(); }catch(e){} flash('소리를 모두 멈췄습니다'); }
-  else if(S===11 && (k==='ArrowUp' || k==='ArrowDown') && master){ master.gain.value = clamp(master.gain.value+(k==='ArrowUp'?0.08:-0.08), 0, 1); flash('출력 '+Math.round(master.gain.value*100)+'%'); e.preventDefault(); }
-  else if(k==='ArrowRight' || k==='PageDown'){ presNext(); e.preventDefault(); }
-  else if(k==='ArrowLeft' || k==='PageUp'){ presPrev(); e.preventDefault(); }
+  else if(S===11 && (k===']' || k==='[') && master){ master.gain.value = clamp(master.gain.value+(k===']'?0.08:-0.08), 0, 1); flash('출력 '+Math.round(master.gain.value*100)+'%'); e.preventDefault(); }
   else if(k==='.'){ blackout = !blackout; }
   else if(k===' ' || k==='Enter'){ SCENES[S].action && SCENES[S].action(); e.preventDefault(); }
   else if(k==='n'){ SCENES[S].next && SCENES[S].next(); }
