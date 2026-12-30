@@ -100,7 +100,7 @@
     <tr><td>← ↑ PageUp Backspace</td><td>프레젠터 ◀ 버튼. 이전 장면으로 돌아갑니다. 음악·배틀·카운트다운이 진행 중이면 3초 안에 한 번 더 눌러야 넘어갑니다.</td></tr>
     <tr><td>. (마침표)</td><td>프레젠터의 화면 끄기 버튼. B 키와 같은 암전 (손짓 전시와 DJ 부스에서는 필터·크로스페이더)</td></tr>
     <tr><td>Space / Enter</td><td>지금 장면의 핵심 동작을 손 대신 실행 (인식이 안 될 때 백업)</td></tr>
-    <tr><td>N</td><td>다음 사진, 다음 퀴즈, 다음 학년(함성), 다음 변신</td></tr>
+    <tr><td>N</td><td>다음 사진, 다음 학년(함성), 다음 변신</td></tr>
     <tr><td>R</td><td>지금 장면 처음부터 다시</td></tr>
     <tr><td>L</td><td>왼쪽 손글씨 설명서 켜고 끄기 (끄면 무대가 화면 전체로 넓어집니다)</td></tr>
     <tr><td>F</td><td>전체 화면</td></tr>
@@ -119,7 +119,7 @@
 /* ============================================================
    CGHS AI EXPO 오프닝 무대
    장면: 1 첫눈 · 2 인사 · 3 함성 게이지 · 4 거인과 눈송이 · 5 손짓 전시 · 6 눈빛 드로잉
-         7 변신 · 8 오늘의 센터 · 9 댄스 배틀 · - DJ 부스 · 0 개막
+         7 변신 · 9 댄스 배틀 · - DJ 부스 · 0 개막   (8 오늘의 센터는 뺐습니다)
    ============================================================ */
 const CFG = window.STAGE_CONFIG || {};
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
@@ -640,7 +640,7 @@ const fmtT = s=>{ s = Math.max(0, s||0); return String(Math.floor(s/60)).padStar
 const djBack = loadImg('img/dj_back.jpg');
 
 let S = 1, sceneT0 = 0, fairy = 0, fairyOn = false, fairyT = 0; const st = {};
-const ORDER = [1,2,3,4,5,6,7,8,9,11,10];
+const ORDER = [1,2,3,4,5,6,7,9,11,10];   // 장면 8 '오늘의 센터'는 무대 순서에서 뺐습니다 (2026.12.30)
 const stepScene = d=>{ const i = ORDER.indexOf(S); go(ORDER[clamp(i+d,0,ORDER.length-1)]); };   // 장면별 상태
 const SCENES = {
 
@@ -736,7 +736,7 @@ const SCENES = {
     // 팀별 최고 기록
     const n = st.teams.length, bw = W*0.2, gap = W*0.03, x0 = W/2-(n*bw+(n-1)*gap)/2, by = H*0.9;
     st.teams.forEach((t,i)=>{ const x = x0+i*(bw+gap); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x,by,bw,H*0.022); g.fillStyle = i===st.r ? '#ff8fc0' : '#aee9ff'; g.fillRect(x,by,bw*st.best[i],H*0.022); text(`${t} ${Math.round(st.best[i]*100)}`, x+bw/2, by+H*0.05, H*0.026, i===st.r?'#fff':'#c8d4f0', 'center', 900, '#000'); });
-    chantOverlay((CFG.cheer&&CFG.cheer.chant)||['천안!','여고!','지금, 시작합니다!']);
+    chantOverlay((CFG.cheer&&CFG.cheer.chant)||['천안!','여고!','Fighting!']);
     // 마이크 입력 막대
     g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(W*0.02,H*0.2,10,H*0.5); g.fillStyle = '#aee9ff'; g.fillRect(W*0.02,H*0.7-H*0.5*st.sm,10,H*0.5*st.sm);
   } },
@@ -1225,7 +1225,7 @@ const GUIDE = {
       ['📣','<b>G</b>를 누를 때마다 응원 한 단계씩'],
       ['1','왼쪽은 <b>"천안!"</b>'],
       ['2','오른쪽은 <b>"여고!"</b>'],
-      ['3','다 같이 <b>"지금, 시작합니다!"</b>'],
+      ['3','다 같이 <b>"Fighting!"</b>'],
       ['🔊','크게 외칠수록 게이지가 차요'] ],
     keys:[['G','응원 단계'],['N','다음 팀'],['Space','게이지 채우기']] },
   4:{ sub:'손으로 눈을 날려요', steps:[
@@ -1316,7 +1316,7 @@ function guideTick(){
 /* ---------- 무선 프레젠터(포인터): 파워포인트처럼 장면 안의 다음 단계를 먼저, 마지막 단계 뒤에는 다음 장면 ---------- */
 // 프레젠터의 ▶ 버튼은 PageDown 또는 →, ◀ 버튼은 PageUp 또는 ← 키로 들어온다.
 // presStep() 은 지금 장면에서 다음에 할 일을 [안내 문구, 실행 함수, 상태] 로 돌려주고, 할 일이 없으면 null(= 다음 장면) 을 돌려준다.
-function presChant(list){ const L = list || ['천안!','여고!','지금, 시작합니다!'], c = st.chant||0; return `응원 ${c+1}단계 "${L[c]||''}"`; }
+function presChant(list){ const L = list || ['천안!','여고!','Fighting!'], c = st.chant||0; return `응원 ${c+1}단계 "${L[c]||''}"`; }
 function presStep(){
   const sc = SCENES[S]; if(!sc) return null;
   if(S===1){ if(!st.on) return ['불 켜기 · 첫눈', ()=>sc.wake()]; }
@@ -1456,7 +1456,7 @@ addEventListener('keydown', e=>{
   const c = e.code || '', k = c.startsWith('Key') ? c.slice(3).toLowerCase() : e.key;
   const dm = /^[0-9]$/.test(e.key) ? c.match(/^(?:Digit|Numpad)([0-9])$/) : null, sc = SCENES[S];
   if(sc.keys && sc.key && k.length===1 && sc.keys.includes(k)){ sc.key(k); e.preventDefault(); }
-  else if(dm){ go(+dm[1] || 10); }
+  else if(dm){ const n = +dm[1] || 10; if(ORDER.includes(n)) go(n); }
   else if(k==='-' || c==='Minus' || c==='NumpadSubtract'){ go(11); }
   else if(k==='i'){ go(5); }
   else if(k==='t'){ playClip(CFG.clips && CFG.clips.teaser); }

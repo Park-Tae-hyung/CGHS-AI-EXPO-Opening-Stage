@@ -36,7 +36,7 @@ window.STAGE_CONFIG = {
   // 장면 3 함성 게이지. teams 순서대로 N 키를 눌러 넘어갑니다.
   // sensitivity: 게이지가 너무 쉽게 차면 0.7, 잘 안 차면 1.5 처럼 조절하세요.
   cheer: { teams: ["1학년", "2학년", "선생님"], sensitivity: 1.0, fullText: "함성 100%!",
-           chant: ["천안!", "여고!", "지금, 시작합니다!"], finaleChant: ["천안!", "여고!", "지금, 개막!"] },   // G 키 응원 3단계: 왼쪽 객석, 오른쪽 객석, 전교생
+           chant: ["천안!", "여고!", "Fighting!"], finaleChant: ["천안!", "여고!", "지금, 개막!"] },   // G 키 응원 3단계: 왼쪽 객석, 오른쪽 객석, 전교생
 
   // 장면 5 손짓 전시 (I 키로도 바로 갑니다)
   // photos = 액자에 걸 사진. photos 폴더에 넣고 src 에 파일 이름, role 에 분류, name 에 제목을 적습니다.
@@ -55,10 +55,6 @@ window.STAGE_CONFIG = {
       { src: "photos/carousel1.jpg", role: "천안여고", name: "회전목마 위에서" },
       { src: "photos/carousel2.jpg", role: "천안여고", name: "놀이공원 나들이" },
       { src: "photos/cafe_selfie.jpg", role: "천안여고", name: "다 같이 브이!" },
-      { src: "photos/sample1.jpg", role: "학교", name: "(예시) 천안여고의 어제" },
-      { src: "photos/sample2.jpg", role: "학교", name: "(예시) 오늘의 수업" },
-      { src: "photos/sample3.jpg", role: "학교·동아리", name: "(예시) 동아리와 축제" },
-      { src: "photos/sample4.jpg", role: "학교", name: "(예시) 우리가 상상한 미래" },
       { src: "", role: "교장선생님", name: "" },
       { src: "", role: "교감선생님", name: "" },
       { src: "", role: "담임선생님", name: "" },
@@ -70,7 +66,8 @@ window.STAGE_CONFIG = {
     ],
     nextModelOnRaise: true, guide: true },
 
-  // 장면 8 '오늘의 센터'. quiz 폴더에 정사각형 사진을 넣고 이름과 소개를 적습니다.
+  // 장면 8 '오늘의 센터'는 무대 순서에서 뺐습니다(2026.12.30). 아래 목록은 지금 쓰이지 않습니다.
+  // (다시 쓰려면 index.html 의 ORDER 에 8 을 넣고, quiz 폴더에 정사각형 사진을 넣어 이름과 소개를 적습니다.)
   // 교장 선생님, 교감 선생님, 선생님들 사진을 받으면 이 목록만 바꾸면 됩니다.
   quiz: [
     { src: "quiz/sample.jpg", name: "천안여자고등학교", intro: "(예시) 선생님 사진을 quiz 폴더에 넣으면 바뀝니다" },
