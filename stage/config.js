@@ -41,7 +41,7 @@ window.STAGE_CONFIG = {
   // 장면 5 손짓 전시 (I 키로도 바로 갑니다)
   // photos = 액자에 걸 사진. photos 폴더에 넣고 src 에 파일 이름, role 에 분류, name 에 제목을 적습니다.
   //          src 를 "" 로 비워 두면 그 자리에 '사진 등록' 안내 카드가 보입니다.
-  //          교장 선생님, 교감 선생님, 담임 선생님 사진을 받으면 아래 세 줄의 src 만 채우면 됩니다.
+  //          사진을 더 넣으려면 photos 폴더에 파일을 넣고 { src: "photos/파일이름.jpg", role: "천안여고", name: "설명" }, 줄을 더하면 됩니다.
   //          지금 들어 있는 4장은 학교 일러스트를 잘라 만든 예시입니다.
   // models = 한 손바닥 위에 띄울 3D 모형. demo 는 들어 있는 예시(building 건물, mascot 마스코트, teacher 선생님).
   //          직접 만든 모형은 models 폴더에 GLB 파일을 넣고 { name: "우리 학교 마스코트", file: "mascot.glb" } 처럼 적습니다.
@@ -55,9 +55,6 @@ window.STAGE_CONFIG = {
       { src: "photos/carousel1.jpg", role: "천안여고", name: "회전목마 위에서" },
       { src: "photos/carousel2.jpg", role: "천안여고", name: "놀이공원 나들이" },
       { src: "photos/cafe_selfie.jpg", role: "천안여고", name: "다 같이 브이!" },
-      { src: "", role: "교장선생님", name: "" },
-      { src: "", role: "교감선생님", name: "" },
-      { src: "", role: "담임선생님", name: "" },
     ],
     models: [
       { name: "학교 건물 · 예시", demo: "building" },
