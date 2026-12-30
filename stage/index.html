@@ -594,13 +594,15 @@ function playClip(file){
 
 /* ---------- 응원 3단계 (G 키) ---------- */
 function chantStep(){ st.chant = ((st.chant||0)+1)%4; st.chantT = 0; if(st.chant) tone(st.chant===3?784:523,0.3,'square',0.25); if(st.chant===3) for(let i=0;i<5;i++) setTimeout(()=>burst(rnd(W*0.1,W*0.9), rnd(H*0.2,H*0.7), 120), i*160); }
+// 응원 문구가 길어도 화면 밖으로 넘치지 않게 글자 크기를 줄인다
+function chantFit(str, size, maxW){ g.font = `900 ${size}px ${FONT}`; const w = g.measureText(str||'').width; return w > maxW ? size*maxW/w : size; }
 function chantOverlay(ch){
   if(!st.chant) return; st.chantT = (st.chantT||0)+DT; const c = st.chant, pop = 1+Math.max(0,0.4-st.chantT)*1.2;
   g.fillStyle = 'rgba(6,10,34,.78)'; g.fillRect(0,0,W,H);
   if(c===1 || c===3){ g.fillStyle = 'rgba(79,214,230,.28)'; g.fillRect(0,0,W/2,H); } if(c===2 || c===3){ g.fillStyle = 'rgba(255,95,162,.28)'; g.fillRect(W/2,0,W/2,H); }
-  if(c===1){ text('왼쪽 객석', W*0.25, H*0.3, H*0.05, '#aee9ff', 'center', 900); text(ch[0], W*0.25, H*0.52, H*0.24*pop, '#fff', 'center', 900, '#4fd6e6'); }
-  if(c===2){ text('오른쪽 객석', W*0.75, H*0.3, H*0.05, '#ffc1dc', 'center', 900); text(ch[1], W*0.75, H*0.52, H*0.24*pop, '#fff', 'center', 900, '#ff5fa2'); }
-  if(c===3){ text('전교생', W/2, H*0.26, H*0.05, '#ffd76a', 'center', 900); text(ch[2], W/2, H*0.5, H*0.2*pop, '#fff', 'center', 900, '#ff8fc0'); }
+  if(c===1){ text('왼쪽 객석', W*0.25, H*0.3, H*0.05, '#aee9ff', 'center', 900); text(ch[0], W*0.25, H*0.52, Math.min(H*0.24*pop, chantFit(ch[0], H*0.24, W*0.46)), '#fff', 'center', 900, '#4fd6e6'); }
+  if(c===2){ text('오른쪽 객석', W*0.75, H*0.3, H*0.05, '#ffc1dc', 'center', 900); text(ch[1], W*0.75, H*0.52, Math.min(H*0.24*pop, chantFit(ch[1], H*0.24, W*0.46)), '#fff', 'center', 900, '#ff5fa2'); }
+  if(c===3){ text('전교생', W/2, H*0.26, H*0.05, '#ffd76a', 'center', 900); text(ch[2], W/2, H*0.5, Math.min(H*0.2*pop, chantFit(ch[2], H*0.2, W*0.9)), '#fff', 'center', 900, '#ff8fc0'); }
   text('G 키로 다음 단계', W/2, H*0.93, H*0.022, '#c8d4f0', 'center', 700);
 }
 
@@ -728,7 +730,7 @@ const SCENES = {
     // 팀별 최고 기록
     const n = st.teams.length, bw = W*0.2, gap = W*0.03, x0 = W/2-(n*bw+(n-1)*gap)/2, by = H*0.9;
     st.teams.forEach((t,i)=>{ const x = x0+i*(bw+gap); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x,by,bw,H*0.022); g.fillStyle = i===st.r ? '#ff8fc0' : '#aee9ff'; g.fillRect(x,by,bw*st.best[i],H*0.022); text(`${t} ${Math.round(st.best[i]*100)}`, x+bw/2, by+H*0.05, H*0.026, i===st.r?'#fff':'#c8d4f0', 'center', 900, '#000'); });
-    chantOverlay((CFG.cheer&&CFG.cheer.chant)||['천안!','여고!','지금, 데뷔!']);
+    chantOverlay((CFG.cheer&&CFG.cheer.chant)||['천안!','여고!','지금, 시작합니다!']);
     // 마이크 입력 막대
     g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(W*0.02,H*0.2,10,H*0.5); g.fillStyle = '#aee9ff'; g.fillRect(W*0.02,H*0.7-H*0.5*st.sm,10,H*0.5*st.sm);
   } },
@@ -1217,7 +1219,7 @@ const GUIDE = {
       ['📣','<b>G</b>를 누를 때마다 응원 한 단계씩'],
       ['1','왼쪽은 <b>"천안!"</b>'],
       ['2','오른쪽은 <b>"여고!"</b>'],
-      ['3','다 같이 <b>"지금, 데뷔!"</b>'],
+      ['3','다 같이 <b>"지금, 시작합니다!"</b>'],
       ['🔊','크게 외칠수록 게이지가 차요'] ],
     keys:[['G','응원 단계'],['N','다음 팀'],['Space','게이지 채우기']] },
   4:{ sub:'손으로 눈을 날려요', steps:[
@@ -1308,7 +1310,7 @@ function guideTick(){
 /* ---------- 무선 프레젠터(포인터): 파워포인트처럼 장면 안의 다음 단계를 먼저, 마지막 단계 뒤에는 다음 장면 ---------- */
 // 프레젠터의 ▶ 버튼은 PageDown 또는 →, ◀ 버튼은 PageUp 또는 ← 키로 들어온다.
 // presStep() 은 지금 장면에서 다음에 할 일을 [안내 문구, 실행 함수, 상태] 로 돌려주고, 할 일이 없으면 null(= 다음 장면) 을 돌려준다.
-function presChant(list){ const L = list || ['천안!','여고!','지금, 데뷔!'], c = st.chant||0; return `응원 ${c+1}단계 "${L[c]||''}"`; }
+function presChant(list){ const L = list || ['천안!','여고!','지금, 시작합니다!'], c = st.chant||0; return `응원 ${c+1}단계 "${L[c]||''}"`; }
 function presStep(){
   const sc = SCENES[S]; if(!sc) return null;
   if(S===1){ if(!st.on) return ['불 켜기 · 첫눈', ()=>sc.wake()]; }
